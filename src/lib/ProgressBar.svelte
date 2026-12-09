@@ -274,9 +274,11 @@
         );
       } else start();
 
-      nav.complete.catch().finally(() => {
-        complete();
-      });
+      nav.complete
+        .catch(() => {})
+        .finally(() => {
+          complete();
+        });
     }
   });
 
