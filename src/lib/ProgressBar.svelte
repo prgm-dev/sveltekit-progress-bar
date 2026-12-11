@@ -10,6 +10,7 @@
 
 <script lang="ts">
   import { afterNavigate, beforeNavigate } from "$app/navigation";
+  import { navigating } from "$app/state";
 
   // This component is a modified version of the component from the following repo:
   // https://github.com/saibotsivad/svelte-progress-bar
@@ -274,13 +275,27 @@
         );
       } else start();
 
-      nav.complete
-        .catch(() => {})
-        .finally(() => {
-          complete();
-        });
+      completeOnceSettled(nav.complete);
     }
   });
+
+  /**
+   * Completes the progress bar once the navigation is done (or aborted), unless another one,
+   * started meanwhile, is still in progress (like when going back again while going back), which
+   * SvelteKit doesn't call `beforeNavigate` for: then once that one is done (and so on).
+   */
+  const completeOnceSettled = (navigation: Promise<void>) => {
+    navigation
+      .catch(() => {})
+      .finally(() => {
+        const next = navigating.complete;
+        if (next && next !== navigation) {
+          completeOnceSettled(next);
+        } else {
+          complete();
+        }
+      });
+  };
 
   afterNavigate(() => {
     complete();
