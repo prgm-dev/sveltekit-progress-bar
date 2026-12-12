@@ -283,6 +283,7 @@
   });
 
   afterNavigate(() => {
+    if (noNavigationProgress) return;
     complete();
   });
 </script>
